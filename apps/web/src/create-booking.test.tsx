@@ -106,6 +106,78 @@ test("кнопка записи активна, когда выбран слот
   expect(submit).toBeEnabled();
 });
 
+test("после успешного бронирования с непустой заметкой страница подтверждения показывает тип, время, имя и сохранённую заметку", async () => {
+  const user = userEvent.setup();
+  const guestNote = "Нужен созвон по задаче.";
+  stubSlotsApi((body) => {
+    const request = body as {
+      eventTypeId: string;
+      start: string;
+      guestName: string;
+      guestEmail: string;
+      guestNote?: string;
+    };
+    return jsonResponse(
+      {
+        id: "booking-1",
+        eventTypeId: request.eventTypeId,
+        start: request.start,
+        end: "2026-12-23T11:00:00+03:00",
+        guestName: request.guestName,
+        guestEmail: request.guestEmail,
+        guestNote: request.guestNote ?? "",
+      },
+      201,
+    );
+  });
+  renderSlotsPage();
+
+  expect(await screen.findByRole("heading", { name: "Знакомство" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "2026-12-23 10:30–11:00" }));
+  await user.type(screen.getByLabelText("Имя"), "Анна");
+  await user.type(screen.getByLabelText("Email"), "anna@example.com");
+  await user.type(screen.getByLabelText("Заметка"), guestNote);
+  await user.click(screen.getByRole("button", { name: "Записаться" }));
+
+  expect(await screen.findByText("Знакомство")).toBeInTheDocument();
+  expect(screen.getByText("2026-12-23 10:30–11:00")).toBeInTheDocument();
+  expect(screen.getByText("Анна")).toBeInTheDocument();
+  expect(screen.getByText(guestNote)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "На главную" })).toHaveAttribute("href", "/");
+});
+
+test("страница подтверждения показывает сохранённую заметку из ответа бронирования, а не черновик формы", async () => {
+  const user = userEvent.setup();
+  const draftNote = "Черновик из формы";
+  const savedNote = "Сохранённая заметка из ответа";
+  stubSlotsApi(() =>
+    jsonResponse(
+      {
+        id: "booking-1",
+        eventTypeId: "intro",
+        start: "2026-12-23T10:30:00+03:00",
+        end: "2026-12-23T11:00:00+03:00",
+        guestName: "Анна",
+        guestEmail: "anna@example.com",
+        guestNote: savedNote,
+      },
+      201,
+    ),
+  );
+  renderSlotsPage();
+
+  expect(await screen.findByRole("heading", { name: "Знакомство" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "2026-12-23 10:30–11:00" }));
+  await user.type(screen.getByLabelText("Имя"), "Анна");
+  await user.type(screen.getByLabelText("Email"), "anna@example.com");
+  await user.type(screen.getByLabelText("Заметка"), draftNote);
+  await user.click(screen.getByRole("button", { name: "Записаться" }));
+
+  expect(await screen.findByRole("heading", { name: "Бронирование создано" })).toBeInTheDocument();
+  expect(screen.getByText(savedNote)).toBeInTheDocument();
+  expect(screen.queryByText(draftNote)).not.toBeInTheDocument();
+});
+
 test("после успешного бронирования открывается страница подтверждения с типом, временем и именем", async () => {
   const user = userEvent.setup();
   stubSlotsApi((body) => {
