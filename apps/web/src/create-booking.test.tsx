@@ -222,8 +222,9 @@ test("после успешного бронирования без заметк
   ]);
 });
 
-test("после 409 гость остаётся на странице слотов, видит что время занято и может выбрать другой слот", async () => {
+test("после 409 с непустой заметкой гость остаётся на странице слотов, видит что время занято и может выбрать другой слот", async () => {
   const user = userEvent.setup();
+  const guestNote = "Нужен созвон по задаче.";
   let listedSlots = slots;
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = requestUrl(input);
@@ -252,12 +253,16 @@ test("после 409 гость остаётся на странице слот�
   await user.click(screen.getByRole("button", { name: "2026-12-23 10:30–11:00" }));
   await user.type(screen.getByLabelText("Имя"), "Анна");
   await user.type(screen.getByLabelText("Email"), "anna@example.com");
+  await user.type(screen.getByLabelText("Заметка"), guestNote);
   await user.click(screen.getByRole("button", { name: "Записаться" }));
 
   expect(await screen.findByText("Это время уже занято.")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Знакомство" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Записаться" })).toBeInTheDocument();
-  expect(screen.queryByText("Бронирование создано")).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Бронирование создано" })).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(guestNote, { ignore: "script, style, textarea" }),
+  ).not.toBeInTheDocument();
 
   expect(await screen.findByRole("button", { name: "2026-12-23 11:00–11:30" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "2026-12-23 10:30–11:00" })).not.toBeInTheDocument();
@@ -266,8 +271,9 @@ test("после 409 гость остаётся на странице слот�
   expect(screen.getByRole("button", { name: "Записаться" })).toBeEnabled();
 });
 
-test("после 409 на последний свободный слот гость видит, что время занято, даже если слотов больше нет", async () => {
+test("после 409 на последний свободный слот с непустой заметкой гость видит, что время занято, даже если слотов больше нет", async () => {
   const user = userEvent.setup();
+  const guestNote = "Нужен созвон по задаче.";
   const lastSlot = { start: "2026-12-23T10:30:00+03:00", end: "2026-12-23T11:00:00+03:00" };
   let listedSlots = [lastSlot];
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -297,11 +303,15 @@ test("после 409 на последний свободный слот гос�
   await user.click(screen.getByRole("button", { name: "2026-12-23 10:30–11:00" }));
   await user.type(screen.getByLabelText("Имя"), "Анна");
   await user.type(screen.getByLabelText("Email"), "anna@example.com");
+  await user.type(screen.getByLabelText("Заметка"), guestNote);
   await user.click(screen.getByRole("button", { name: "Записаться" }));
 
   expect(await screen.findByText("Это время уже занято.")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Знакомство" })).toBeInTheDocument();
-  expect(screen.queryByText("Бронирование создано")).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Бронирование создано" })).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(guestNote, { ignore: "script, style, textarea" }),
+  ).not.toBeInTheDocument();
 });
 
 test("со страницы подтверждения нельзя повторно отправить ту же форму", async () => {
