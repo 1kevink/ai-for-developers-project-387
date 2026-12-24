@@ -196,7 +196,7 @@ test("после успешного бронирования без заметк
         end: "2026-12-23T11:00:00+03:00",
         guestName: request.guestName,
         guestEmail: request.guestEmail,
-        guestNote: "",
+        guestNote: request.guestNote ?? "",
       },
       201,
     );
