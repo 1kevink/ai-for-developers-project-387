@@ -137,8 +137,11 @@ test("владелец видит длительность каждой встр
 
   renderOwnerMeetingsPage();
 
-  expect(await screen.findByText("30 мин")).toBeInTheDocument();
-  expect(screen.getByText("60 мин")).toBeInTheDocument();
+  const [firstMeeting, secondMeeting] = await screen.findAllByRole("listitem");
+  expect(firstMeeting).toHaveTextContent("2026-12-23 10:30–11:00");
+  expect(firstMeeting).toHaveTextContent("30 мин");
+  expect(secondMeeting).toHaveTextContent("2026-12-23 12:00–13:00");
+  expect(secondMeeting).toHaveTextContent("60 мин");
 });
 
 test("гостевая навигация не ссылается на страницу встреч", () => {
