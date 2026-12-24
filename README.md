@@ -101,6 +101,21 @@ docker run --rm -e PORT=10000 -p 10000:10000 call-calendar
 
 CLI ставится закреплённой версией `2.0.25` и запускается командой `grok --prompt-file … --always-approve --sandbox ci --model grok-4.6`. На раннере копируются скиллы первого проекта из `.agents/skills/` в `~/.agents/skills/` и `~/.grok/skills/`; настройки трекера лежат в `docs/agents/`. В `~/.grok/config.toml` задаётся `preferred_method = "api_key"`, чтобы CLI брал ключ из секрета `XAI_API_KEY`. Комментарии агент публикует через `GITHUB_TOKEN`, ветку и pull request отправляет токеном из секрета `AGENT_GITHUB_TOKEN`. Профиль sandbox `ci` в `.grok/sandbox.toml` ограничивает запись каталогом репозитория, `/tmp` и `~/.grok/`.
 
+## Автотриаж новых обращений
+
+Воркфлоу `.github/workflows/grok-triage.yml` запускает тот же Grok CLI, когда открывают issue. У события `issues` нет комментария с командой, поэтому инструкция разбора лежит в тексте запроса, который воркфлоу передаёт агенту.
+
+| Поле             | Значение                                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Событие          | `issues` с `types: [opened]`                                                                                                                                                                |
+| Кто запускает    | автор `OWNER`, `MEMBER` или `COLLABORATOR`; issues ботов пропускаются                                                                                                                       |
+| Что пропускается | спецификации и тикеты с метками `ready-for-agent` или `ready-for-human` из `docs/agents/triage-labels.md`; issues, созданные `GITHUB_TOKEN`, сами не запускают воркфлоу                     |
+| Модель           | `grok-4.6`                                                                                                                                                                                  |
+| Назначение       | предварительный разбор по скиллу `triage`: что уже умеет приложение, вопросы если данных не хватает, метки `needs-triage` или `needs-info`. Код не меняет, спецификацию и тикеты не создаёт |
+| Ограничения      | job `timeout-minutes: 15`, шаг агента `timeout-minutes: 7`, один параллельный прогон (`concurrency: grok-triage`)                                                                           |
+| Права            | `contents: read`, `issues: write`; шаг агента получает `GH_TOKEN` из `GITHUB_TOKEN`                                                                                                         |
+| Результат        | комментарий агента в новом issue; прогон во вкладке [Actions → grok-triage](https://github.com/1kevink/ai-for-developers-project-387/actions/workflows/grok-triage.yml)                     |
+
 ## MCP Render
 
 Конфигурация лежит в `.cursor/mcp.json` и указывает на `https://mcp.render.com/mcp`. Ключи и токены в репозиторий не записываются.
