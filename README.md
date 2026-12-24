@@ -93,13 +93,13 @@ docker run --rm -e PORT=10000 -p 10000:10000 call-calendar
 | Событие      | `issue_comment` и `pull_request_review_comment` с `types: [created]`                                                                                                 |
 | Команды      | `/grok` и `/oc` в тексте комментария                                                                                                                                 |
 | Кто вызывает | владелец репозитория; комментарии ботов пропускаются                                                                                                                 |
-| Модель       | `grok-4.7`                                                                                                                                                           |
+| Модель       | `grok-4.6`                                                                                                                                                           |
 | Назначение   | выполнить задачу из комментария: ответить по issue или PR, при необходимости открыть ветку и pull request                                                            |
 | Результат    | комментарий агента в issue или pull request; прогон во вкладке [Actions → grok](https://github.com/1kevink/ai-for-developers-project-387/actions/workflows/grok.yml) |
 
 Пример вызова: `/oc explain this issue` или `/grok explain this issue`.
 
-CLI ставится закреплённой версией `2.0.25` и запускается командой `grok --prompt-file … --always-approve --sandbox ci`. На раннере копируются скиллы первого проекта из `.agents/skills/` в `~/.agents/skills/` и `~/.grok/skills/`; настройки трекера лежат в `docs/agents/`. Ключ модели хранится в секрете `XAI_API_KEY`. Комментарии агент публикует через `GITHUB_TOKEN`, ветку и pull request отправляет токеном из секрета `AGENT_GITHUB_TOKEN`. Профиль sandbox `ci` в `.grok/sandbox.toml` ограничивает запись каталогом репозитория, `/tmp` и `~/.grok/`.
+CLI ставится закреплённой версией `2.0.25` и запускается командой `grok --prompt-file … --always-approve --sandbox ci --model grok-4.6`. На раннере копируются скиллы первого проекта из `.agents/skills/` в `~/.agents/skills/` и `~/.grok/skills/`; настройки трекера лежат в `docs/agents/`. В `~/.grok/config.toml` задаётся `preferred_method = "api_key"`, чтобы CLI брал ключ из секрета `XAI_API_KEY`. Комментарии агент публикует через `GITHUB_TOKEN`, ветку и pull request отправляет токеном из секрета `AGENT_GITHUB_TOKEN`. Профиль sandbox `ci` в `.grok/sandbox.toml` ограничивает запись каталогом репозитория, `/tmp` и `~/.grok/`.
 
 ## MCP Render
 

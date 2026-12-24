@@ -77,6 +77,20 @@ jobs:
           test -f "$HOME/.agents/skills/to-tickets/SKILL.md"
           test -f "$HOME/.agents/skills/implement-spec/SKILL.md"
 
+      # Unified CLI 2.0.25 без этого уходит на hosted-вход Cursor и не берёт
+      # XAI_API_KEY. Модель grok-4.7 на маршруте API-ключа недоступна.
+      - name: Pin API key auth
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.grok"
+          printf '%s\n' \
+            '[auth]' \
+            'preferred_method = "api_key"' \
+            '' \
+            '[models]' \
+            'default = "grok-4.6"' \
+            > "$HOME/.grok/config.toml"
+
       - name: Configure git author
         run: |
           git config --global user.name "grok-agent"
@@ -113,4 +127,4 @@ jobs:
           EOF
             printf '%s\n' "$COMMENT_BODY"
           } > "$prompt_file"
-          timeout -k 10s 420s grok --no-auto-update --prompt-file "$prompt_file" --always-approve --sandbox ci --model grok-4.7 --output-format json < /dev/null
+          timeout -k 10s 420s grok --no-auto-update --prompt-file "$prompt_file" --always-approve --sandbox ci --model grok-4.6 --output-format json < /dev/null
