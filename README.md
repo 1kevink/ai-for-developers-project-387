@@ -114,9 +114,9 @@ CLI ставится закреплённой версией `2.0.25` и зап�
 | Что пропускается | черновики и pull request из fork; `pull_request_target` не используется                                                                                                                         |
 | Модель           | `grok-4.6`                                                                                                                                                                                      |
 | Назначение       | независимое ревью по `REVIEW.md`: сверка со спецификацией и согласованием, поиск подтверждённых дефектов                                                                                        |
-| Ограничения      | job `timeout-minutes: 20`, шаг ревью `timeout-minutes: 12`, `concurrency` отменяет устаревшее ревью того же PR                                                                                  |
+| Ограничения      | job `timeout-minutes: 25`, шаг ревью `timeout-minutes: 15`, `concurrency` отменяет устаревшее ревью того же PR                                                                                  |
 | Права            | `contents`, `issues`, `actions`, `checks`, `statuses`: read; `pull-requests: write` для комментария                                                                                             |
-| Песочница        | `--sandbox read-only`, правки запрещены `--deny Edit`                                                                                                                                           |
+| Песочница        | `--sandbox ci`, правки запрещены `--deny Edit`                                                                                                                                                  |
 | Результат        | комментарий «Авторевью» в pull request с проверенным SHA; прогон во вкладке [Actions → grok-review](https://github.com/1kevink/ai-for-developers-project-387/actions/workflows/grok-review.yml) |
 
 Критерии календаря лежат в `REVIEW.md`. Шаблон описания pull request — `.github/pull_request_template.md`.
