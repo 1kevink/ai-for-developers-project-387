@@ -178,7 +178,7 @@ test("страница подтверждения показывает сохр�
   expect(screen.queryByText(draftNote)).not.toBeInTheDocument();
 });
 
-test("после успешного бронирования открывается страница подтверждения с типом, временем и именем", async () => {
+test("после успешного бронирования без заметки страница подтверждения показывает тип, время, имя и ссылку «На главную» без блока заметки", async () => {
   const user = userEvent.setup();
   stubSlotsApi((body) => {
     const request = body as {
@@ -196,7 +196,7 @@ test("после успешного бронирования открывает�
         end: "2026-12-23T11:00:00+03:00",
         guestName: request.guestName,
         guestEmail: request.guestEmail,
-        guestNote: request.guestNote ?? "",
+        guestNote: "",
       },
       201,
     );
@@ -209,10 +209,17 @@ test("после успешного бронирования открывает�
   await user.type(screen.getByLabelText("Email"), "anna@example.com");
   await user.click(screen.getByRole("button", { name: "Записаться" }));
 
-  expect(await screen.findByText("Знакомство")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Бронирование создано" })).toBeInTheDocument();
+  expect(screen.getByText("Знакомство")).toBeInTheDocument();
   expect(screen.getByText("2026-12-23 10:30–11:00")).toBeInTheDocument();
   expect(screen.getByText("Анна")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "На главную" })).toHaveAttribute("href", "/");
+  expect(screen.queryByLabelText("Заметка")).not.toBeInTheDocument();
+  expect(screen.getAllByRole("paragraph").map((paragraph) => paragraph.textContent)).toEqual([
+    "Знакомство",
+    "2026-12-23 10:30–11:00",
+    "Анна",
+  ]);
 });
 
 test("после 409 гость остаётся на странице слотов, видит что время занято и может выбрать другой слот", async () => {
