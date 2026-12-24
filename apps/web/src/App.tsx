@@ -300,7 +300,8 @@ function isConfirmationState(value: unknown): value is ConfirmationState {
     candidate.booking !== undefined &&
     typeof candidate.booking.start === "string" &&
     typeof candidate.booking.end === "string" &&
-    typeof candidate.booking.guestName === "string"
+    typeof candidate.booking.guestName === "string" &&
+    typeof candidate.booking.guestNote === "string"
   );
 }
 
@@ -318,6 +319,9 @@ function ConfirmationPage() {
             {`${formatMoscowDate(state.booking.start)} ${formatMoscowTime(state.booking.start)}–${formatMoscowTime(state.booking.end)}`}
           </p>
           <p>{state.booking.guestName}</p>
+          {state.booking.guestNote.length > 0 ? (
+            <p className="text-muted-foreground">{state.booking.guestNote}</p>
+          ) : null}
         </>
       ) : null}
       <Button asChild variant="outline">
