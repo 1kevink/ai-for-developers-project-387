@@ -23,6 +23,9 @@ coverage/
 .env.*
 !.env.example
 
+# Audit reports stay on the runner and in Actions artifacts
+.audit/
+
 # Logs
 *.log
 

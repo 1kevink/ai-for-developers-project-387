@@ -51,7 +51,7 @@ run = [
   "pnpm test:e2e",
   "bash scripts/workflows/pr-run-limit.test.sh",
   "bash scripts/workflows/issue-refs.test.sh",
-  "arbitre --shellcheck= .github/workflows/check.yml .github/workflows/release-please.yml .github/workflows/grok.yml .github/workflows/grok-triage.yml .github/workflows/grok-review.yml",
+  "arbitre --shellcheck= .github/workflows/check.yml .github/workflows/release-please.yml .github/workflows/grok.yml .github/workflows/grok-triage.yml .github/workflows/grok-review.yml .github/workflows/grok-audit.yml",
 ]
 
 [daemons.api]
