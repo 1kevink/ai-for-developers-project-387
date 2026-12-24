@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.1.0](https://github.com/1kevink/ai-for-developers-project-387/compare/call-calendar-v1.0.1...call-calendar-v1.1.0) (2026-12-24)
+
+
+### Features
+
+* длительность типа события на странице встреч ([#19](https://github.com/1kevink/ai-for-developers-project-387/issues/19)) ([163f858](https://github.com/1kevink/ai-for-developers-project-387/commit/163f8580c4c08b814fd5cc51d90d2a561568751c))
+* длительность типа события на странице встреч ([#19](https://github.com/1kevink/ai-for-developers-project-387/issues/19)) ([d28ec53](https://github.com/1kevink/ai-for-developers-project-387/commit/d28ec53430ed828348f3fc1b7fc2eb98ba81bcfa))
+* показать сохранённую заметку на странице подтверждения ([e6f261b](https://github.com/1kevink/ai-for-developers-project-387/commit/e6f261b132c8ab01344f7bfebf1f9f8b0dab345f))
+* показать сохранённую заметку на странице подтверждения ([#4](https://github.com/1kevink/ai-for-developers-project-387/issues/4)) ([376deb5](https://github.com/1kevink/ai-for-developers-project-387/commit/376deb56dfd09f26100fae2c86a0691fcd466902))
+
+
+### Bug Fixes
+
+* брать XAI_API_KEY и модель grok-4.6 в CI Grok ([c48fe84](https://github.com/1kevink/ai-for-developers-project-387/commit/c48fe84d69eb77be3cce4d4be9a8e73558d5b7af))
+* вызывать grok по полному пути при установке в CI ([de3e960](https://github.com/1kevink/ai-for-developers-project-387/commit/de3e96007b6045a0d0d5143200ba4798ea045150))
+* не подвешивать авторевью на сетевых командах ([1ab2f47](https://github.com/1kevink/ai-for-developers-project-387/commit/1ab2f473764376c892a35bf299beaad8be40a2f2))
+* не подменять issue чужого репозитория при авторевью ([1b3ff1d](https://github.com/1kevink/ai-for-developers-project-387/commit/1b3ff1ded3aad6c8913cb88b3aff7cda8c491fb4))
+* объявить модель grok-4.6 для API-ключа в CI ([65345c9](https://github.com/1kevink/ai-for-developers-project-387/commit/65345c91f42fe0b152565b5abb78f8a88aa2057e))
+* оставить номер issue в имени прогона grok ([e72aa0a](https://github.com/1kevink/ai-for-developers-project-387/commit/e72aa0ae3a90ec6dedf4cb36c59d35733eb8cf35))
+* оставить номер issue в имени прогона grok ([7107116](https://github.com/1kevink/ai-for-developers-project-387/commit/71071169eeb110717e1b4c2bf060bcf30b390e0a))
+* передавать SHA бюджета и ссылки согласования в ревью ([706a22a](https://github.com/1kevink/ai-for-developers-project-387/commit/706a22ac6ce6ef2b8399a673963729b4d6ea521d))
+* печатать результат предела запусков в stdout ([2de15cb](https://github.com/1kevink/ai-for-developers-project-387/commit/2de15cbd433c407d9d2015a3a4b85e02ba28a4bb))
+* проверять guestNote на странице подтверждения ([#3](https://github.com/1kevink/ai-for-developers-project-387/issues/3)) ([861bd30](https://github.com/1kevink/ai-for-developers-project-387/commit/861bd305385bbd67ef303e5fe6a602b6d31b2fa3))
+* экранировать имя модели grok-4.6 в конфиге CI ([367f235](https://github.com/1kevink/ai-for-developers-project-387/commit/367f235f1529060dfe2d331a25f093376f99b94f))
+
 ## [1.0.1](https://github.com/1kevink/ai-for-developers-project-386/compare/call-calendar-v1.0.0...call-calendar-v1.0.1) (2026-12-23)
 
 
