@@ -64,7 +64,7 @@ jobs:
             | sha256sum -c
           chmod +x "$HOME/.grok/bin/grok"
           echo "$HOME/.grok/bin" >> "$GITHUB_PATH"
-          grok --version
+          "$HOME/.grok/bin/grok" --version
 
       - name: Install project skills
         timeout-minutes: 2
