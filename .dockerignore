@@ -1,0 +1,17 @@
+.git
+.github
+.agents
+.cursor
+.vitest
+coverage
+dist
+**/dist
+**/node_modules
+node_modules
+tsp-output
+test-results
+playwright-report
+blob-report
+playwright/.cache
+*.log
+.DS_Store

@@ -1,0 +1,21 @@
+{
+  "name": "@call-calendar/api",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.4",
+    "hono": "^5.0.0"
+  },
+  "devDependencies": {
+    "@call-calendar/sdk": "workspace:*",
+    "@hono/cli": "^1.0.0",
+    "@types/node": "^26.1.1",
+    "tsx": "^4.23.0",
+    "typescript": "7.1.2"
+  }
+}

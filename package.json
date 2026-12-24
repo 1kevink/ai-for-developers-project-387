@@ -1,0 +1,31 @@
+{
+  "name": "call-calendar",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "pnpm --filter @call-calendar/contract generate && pnpm --filter @call-calendar/sdk generate && oxfmt packages/contract/openapi.yaml packages/sdk/src",
+    "lint": "oxlint --deny-warnings",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run",
+    "test:e2e": "node scripts/e2e.mjs",
+    "build": "pnpm -r --if-present build"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

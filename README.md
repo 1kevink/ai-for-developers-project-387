@@ -1,6 +1,5 @@
 # Календарь звонков (продолжение)
 
-
 [![hexlet-check](https://github.com/1kevink/ai-for-developers-project-387/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/1kevink/ai-for-developers-project-387/actions)
 
 Интегрируйте работу агентов в GitHub проект
@@ -8,22 +7,93 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/ai-for-developers
 Как это должно работать: https://files.hexlet.app/a/2ipc5m
 
+Приложение перенесено из первого проекта: https://github.com/1kevink/ai-for-developers-project-386
+
+Исходная спецификация: https://github.com/1kevink/ai-for-developers-project-386/issues/9  
+Карта решений: https://github.com/1kevink/ai-for-developers-project-386/issues/1
+
 ## Стек
 
-- Разное
+- TypeScript, pnpm workspace
+- Hono API
+- Vite + React + shadcn/ui
+- TypeSpec → OpenAPI → SDK
+- mise, hk, Oxlint, oxfmt, Vitest
 
 ## Установка
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+Поставьте [mise](https://mise.jdx.dev/getting-started.html), затем:
 
 ```bash
 git clone https://github.com/1kevink/ai-for-developers-project-387.git
 cd ai-for-developers-project-387
+mise install
+mise run setup
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+mise run dev
+```
+
+Фронтенд: http://127.0.0.1:5173  
+API: http://127.0.0.1:3000/health
+
+Остановить процессы: `mise daemons stop`.
+
+Проверки локально и в CI:
+
+```bash
+mise run check
+```
+
+Контракт обновляется командой `mise run generate`.
+
+## Docker
+
+Образ собирается из корневого `Dockerfile`. Контейнер сам запускает приложение и слушает порт из переменной `PORT`.
+
+```bash
+docker build -t call-calendar .
+docker run --rm -e PORT=10000 -p 10000:10000 call-calendar
+```
+
+Приложение: http://127.0.0.1:10000
+
+## Продакшен
+
+Публичная ссылка из предыдущего проекта: https://call-calendar-7bml.onrender.com
+
+Бесплатный сервис Render засыпает после 15 минут простоя. Первый запрос после паузы может занять больше времени.
+
+Типы событий, слоты и бронирования хранятся в памяти процесса. После перезапуска контейнера или нового деплоя данные сбрасываются.
+
+Если ссылка недоступна, приложение можно запустить локально:
+
+```bash
+mise install
+mise run setup
+mise run dev
+```
+
+или через Docker:
+
+```bash
+docker build -t call-calendar .
+docker run --rm -e PORT=10000 -p 10000:10000 call-calendar
+```
+
+## MCP Render
+
+Конфигурация лежит в `.cursor/mcp.json` и указывает на `https://mcp.render.com/mcp`. Ключи и токены в репозиторий не записываются.
+
+1. Откройте этот репозиторий в Cursor.
+2. Перейдите в настройки MCP и включите сервер `render`.
+3. Нажмите Authenticate и завершите вход в Render через браузер (OAuth). Данные сессии остаются у Cursor и в Git не попадают.
+4. Если нужен API-ключ вместо OAuth, задайте его в переменной окружения `RENDER_API_KEY` и не коммитьте значение.
+
+Запасной вариант — Railway MCP: `https://mcp.railway.com`, вход тоже через OAuth.
 
 ---
 

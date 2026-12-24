@@ -1,0 +1,106 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, expect, test, vi } from "vitest";
+
+import App from "./App.tsx";
+
+function renderOwnerMeetingsPage() {
+  return render(
+    <MemoryRouter initialEntries={["/owner/meetings"]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+function jsonResponse(body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function requestUrl(input: RequestInfo | URL) {
+  if (typeof input === "string") {
+    return input;
+  }
+  if (input instanceof URL) {
+    return input.href;
+  }
+  return input.url;
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+test("владелец открывает страницу встреч по прямому адресу", async () => {
+  renderOwnerMeetingsPage();
+
+  expect(await screen.findByRole("heading", { name: "Встречи" })).toBeInTheDocument();
+});
+
+test("владелец видит пустое состояние, если предстоящих встреч нет", async () => {
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    const url = requestUrl(input);
+    if (url.includes("/meetings")) {
+      return jsonResponse([]);
+    }
+    throw new Error(`unexpected fetch: ${url}`);
+  });
+
+  renderOwnerMeetingsPage();
+
+  expect(await screen.findByRole("heading", { name: "Встречи" })).toBeInTheDocument();
+  expect(await screen.findByText("Предстоящих встреч нет.")).toBeInTheDocument();
+});
+
+test("владелец видит список предстоящих встреч: время, тип, имя, email и заметку", async () => {
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    const url = requestUrl(input);
+    if (url.includes("/meetings")) {
+      return jsonResponse([
+        {
+          id: "meeting-1",
+          eventTypeId: "intro",
+          start: "2026-12-23T10:30:00+03:00",
+          end: "2026-12-23T11:00:00+03:00",
+          guestName: "Анна",
+          guestEmail: "Anna@Example.com",
+          guestNote: "Нужен созвон по задаче.",
+          eventType: {
+            id: "intro",
+            title: "Знакомство",
+            durationMinutes: 30,
+          },
+        },
+      ]);
+    }
+    throw new Error(`unexpected fetch: ${url}`);
+  });
+
+  renderOwnerMeetingsPage();
+
+  expect(await screen.findByRole("heading", { name: "Встречи" })).toBeInTheDocument();
+  expect(await screen.findByText("2026-12-23 10:30–11:00")).toBeInTheDocument();
+  expect(screen.getByText("Знакомство")).toBeInTheDocument();
+  expect(screen.getByText("Анна")).toBeInTheDocument();
+  expect(screen.getByText("Anna@Example.com")).toBeInTheDocument();
+  expect(screen.getByText("Нужен созвон по задаче.")).toBeInTheDocument();
+  expect(screen.queryByText("Предстоящих встреч нет.")).not.toBeInTheDocument();
+});
+
+test("гостевая навигация не ссылается на страницу встреч", () => {
+  render(
+    <MemoryRouter initialEntries={["/"]}>
+      <App />
+    </MemoryRouter>,
+  );
+
+  expect(screen.getByRole("link", { name: "Главная" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /встреч/i })).not.toBeInTheDocument();
+  expect(document.querySelector('a[href="/owner/meetings"]')).toBeNull();
+  expect(document.querySelector('a[href^="/owner"]')).toBeNull();
+});

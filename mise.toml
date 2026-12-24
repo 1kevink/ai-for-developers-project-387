@@ -1,0 +1,61 @@
+[settings]
+experimental = true
+lockfile = true
+
+[tools]
+arbitre = "3.1.0"
+hk = "2.18.0"
+node = "26.15.1"
+pitchfork = "2.39.0"
+pnpm = "12.30.1"
+
+[hooks]
+postinstall = ["pnpm install", "hk install --mise"]
+
+[tasks.setup]
+description = "Install mise tools and workspace dependencies"
+run = ["mise install", "pnpm install", "pnpm exec playwright install chromium"]
+
+[tasks.generate]
+description = "Compile TypeSpec to OpenAPI and generate the TypeScript SDK"
+run = "pnpm generate"
+
+[tasks.dev]
+description = "Start API and web daemons"
+daemons = ["api", "web"]
+
+[tasks.lint]
+description = "Run Oxlint"
+run = "pnpm lint"
+
+[tasks.typecheck]
+description = "Typecheck workspace packages"
+run = "pnpm typecheck"
+
+[tasks.test]
+description = "Run Vitest"
+run = "pnpm test"
+
+[tasks.e2e]
+description = "Run the Playwright browser scenario against live API and web"
+run = "pnpm test:e2e"
+
+[tasks.check]
+description = "Generate, lint, format, typecheck, API tests, and Playwright"
+run = [
+  "node scripts/check-generated.mjs",
+  "pnpm lint",
+  "pnpm fmt:check",
+  "pnpm typecheck",
+  "pnpm test",
+  "pnpm test:e2e",
+  "arbitre --shellcheck= .github/workflows/check.yml .github/workflows/release-please.yml",
+]
+
+[daemons.api]
+run = "exec pnpm --filter @call-calendar/api dev"
+ready_port = 3000
+
+[daemons.web]
+run = "exec pnpm --filter @call-calendar/web dev"
+ready_port = 5173

@@ -1,0 +1,30 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+exclude = List(
+    "**/node_modules/**",
+    "**/dist/**",
+    "packages/sdk/src/**",
+    "pnpm-lock.yaml",
+    "mise.lock",
+    ".github/workflows/hexlet-check.yml",
+)
+
+steps {
+    ["ox_lint"] = (Builtins.ox_lint) {
+        prefix = List("pnpm", "exec")
+    }
+    ["oxfmt"] = (Builtins.oxfmt) {
+        prefix = List("pnpm", "exec")
+    }
+}
+
+hooks {
+    ["commit-msg"] {
+        steps {
+            ["commitlint"] = new Step {
+                check = "pnpm exec commitlint --edit {{commit_msg_file}}"
+            }
+        }
+    }
+}
