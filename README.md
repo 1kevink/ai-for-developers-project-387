@@ -101,6 +101,30 @@ docker run --rm -e PORT=10000 -p 10000:10000 call-calendar
 
 CLI ставится закреплённой версией `2.0.25` и запускается командой `grok --prompt-file … --always-approve --sandbox ci --model grok-4.6`. На раннере копируются скиллы первого проекта из `.agents/skills/` в `~/.agents/skills/` и `~/.grok/skills/`; настройки трекера лежат в `docs/agents/`. В `~/.grok/config.toml` задаётся `preferred_method = "api_key"`, чтобы CLI брал ключ из секрета `XAI_API_KEY`. Комментарии агент публикует через `GITHUB_TOKEN`, ветку и pull request отправляет токеном из секрета `AGENT_GITHUB_TOKEN`. Профиль sandbox `ci` в `.grok/sandbox.toml` ограничивает запись каталогом репозитория, `/tmp` и `~/.grok/`.
 
+На pull request действует предел в 3 допущенных запроса `/oc` или `/grok`, включая общий комментарий, комментарий к строке diff, отмену, таймаут и Re-run. Задание `budget` считает попытки по истории Actions токеном `GITHUB_TOKEN` с правом `actions: read` до вызова модели. После исчерпания задание `report` без модели пишет причину `limit_exhausted`, последний SHA и ссылку на логи. Другие причины: `timeout`, `infra`, `agent_failed`. Для обычного issue предел не действует.
+
+## Авторевью pull request
+
+Воркфлоу `.github/workflows/grok-review.yml` запускает отдельный Grok CLI на событии `pull_request`. Это не сессия реализации: агент читает `REVIEW.md`, спецификацию, тикеты, diff и статусы CI и оставляет замечания. Код не меняет. Исправления человек поручает командой `/oc`.
+
+| Поле             | Значение                                                                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Событие          | `pull_request` с `types: [opened, synchronize, reopened, ready_for_review]`                                                                                                                     |
+| Кто запускает    | автор `OWNER`, `MEMBER` или `COLLABORATOR`; только ветки этого репозитория                                                                                                                      |
+| Что пропускается | черновики и pull request из fork; `pull_request_target` не используется                                                                                                                         |
+| Модель           | `grok-4.6`                                                                                                                                                                                      |
+| Назначение       | независимое ревью по `REVIEW.md`: сверка со спецификацией и согласованием, поиск подтверждённых дефектов                                                                                        |
+| Ограничения      | job `timeout-minutes: 25`, шаг ревью `timeout-minutes: 15`, `concurrency` отменяет устаревшее ревью того же PR                                                                                  |
+| Права            | `contents`, `issues`, `actions`, `checks`, `statuses`: read; `pull-requests: write` для комментария                                                                                             |
+| Песочница        | `--sandbox ci`, правки запрещены `--deny Edit`                                                                                                                                                  |
+| Результат        | комментарий «Авторевью» в pull request с проверенным SHA; прогон во вкладке [Actions → grok-review](https://github.com/1kevink/ai-for-developers-project-387/actions/workflows/grok-review.yml) |
+
+Критерии календаря лежат в `REVIEW.md`. Шаблон описания pull request — `.github/pull_request_template.md`.
+
+## Проверки pull request
+
+Воркфлоу `.github/workflows/check.yml` на `pull_request` проверяет точный head SHA автора, а не временный merge-коммит. В артефакте Actions сохраняются `checked-sha.txt`, Playwright trace и скриншоты. После нового push проверку повторяют и сверяют SHA артефакта с текущим head.
+
 ## Автотриаж новых обращений
 
 Воркфлоу `.github/workflows/grok-triage.yml` запускает тот же Grok CLI, когда открывают issue. У события `issues` нет комментария с командой, поэтому инструкция разбора лежит в тексте запроса, который воркфлоу передаёт агенту.

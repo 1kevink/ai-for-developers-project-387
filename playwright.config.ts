@@ -11,10 +11,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   workers: 1,
-  reporter: "list",
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: webOrigin,
-    trace: "on-first-retry",
+    trace: process.env.CI ? "on" : "on-first-retry",
+    screenshot: process.env.CI ? "on" : "off",
   },
   projects: [
     {
