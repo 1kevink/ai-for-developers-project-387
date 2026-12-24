@@ -76,10 +76,9 @@ done
 
 write_output() {
   local attempts="$1" exhausted="$2"
+  printf 'attempts=%s\nexhausted=%s\n' "$attempts" "$exhausted"
   if [ -n "${GITHUB_OUTPUT:-}" ]; then
     printf 'attempts=%s\nexhausted=%s\n' "$attempts" "$exhausted" >>"$GITHUB_OUTPUT"
-  else
-    printf 'attempts=%s\nexhausted=%s\n' "$attempts" "$exhausted"
   fi
 }
 
