@@ -55,6 +55,7 @@ test("владелец видит пустое состояние, если пр
 
   expect(await screen.findByRole("heading", { name: "Встречи" })).toBeInTheDocument();
   expect(await screen.findByText("Предстоящих встреч нет.")).toBeInTheDocument();
+  expect(screen.queryByText(/\d+ мин/)).not.toBeInTheDocument();
 });
 
 test("владелец видит список предстоящих встреч: время, тип, имя, email и заметку", async () => {
@@ -89,7 +90,58 @@ test("владелец видит список предстоящих встре
   expect(screen.getByText("Анна")).toBeInTheDocument();
   expect(screen.getByText("Anna@Example.com")).toBeInTheDocument();
   expect(screen.getByText("Нужен созвон по задаче.")).toBeInTheDocument();
+  expect(screen.getByText("30 мин")).toBeInTheDocument();
+  const meeting = screen.getByRole("listitem");
+  expect(meeting).toHaveTextContent("2026-12-23 10:30–11:00");
+  expect(meeting).toHaveTextContent("30 мин");
   expect(screen.queryByText("Предстоящих встреч нет.")).not.toBeInTheDocument();
+});
+
+test("владелец видит длительность каждой встречи из типа события", async () => {
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    const url = requestUrl(input);
+    if (url.includes("/meetings")) {
+      return jsonResponse([
+        {
+          id: "meeting-1",
+          eventTypeId: "intro",
+          start: "2026-12-23T10:30:00+03:00",
+          end: "2026-12-23T11:00:00+03:00",
+          guestName: "Анна",
+          guestEmail: "anna@example.com",
+          guestNote: "",
+          eventType: {
+            id: "intro",
+            title: "Знакомство",
+            durationMinutes: 30,
+          },
+        },
+        {
+          id: "meeting-2",
+          eventTypeId: "consult",
+          start: "2026-12-23T12:00:00+03:00",
+          end: "2026-12-23T13:00:00+03:00",
+          guestName: "Борис",
+          guestEmail: "boris@example.com",
+          guestNote: "",
+          eventType: {
+            id: "consult",
+            title: "Консультация",
+            durationMinutes: 60,
+          },
+        },
+      ]);
+    }
+    throw new Error(`unexpected fetch: ${url}`);
+  });
+
+  renderOwnerMeetingsPage();
+
+  const [firstMeeting, secondMeeting] = await screen.findAllByRole("listitem");
+  expect(firstMeeting).toHaveTextContent("2026-12-23 10:30–11:00");
+  expect(firstMeeting).toHaveTextContent("30 мин");
+  expect(secondMeeting).toHaveTextContent("2026-12-23 12:00–13:00");
+  expect(secondMeeting).toHaveTextContent("60 мин");
 });
 
 test("гостевая навигация не ссылается на страницу встреч", () => {

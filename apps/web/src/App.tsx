@@ -462,6 +462,7 @@ function OwnerMeetingsPage() {
                   <p>
                     {`${formatMoscowDate(meeting.start)} ${formatMoscowTime(meeting.start)}–${formatMoscowTime(meeting.end)}`}
                   </p>
+                  <p>{meeting.eventType.durationMinutes} мин</p>
                   <p>{meeting.guestName}</p>
                   <p>{meeting.guestEmail}</p>
                   {meeting.guestNote.length > 0 ? (

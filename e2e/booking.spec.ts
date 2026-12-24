@@ -50,6 +50,7 @@ test("гость записывается с заметкой и видит со
   const meeting = page.getByRole("listitem").filter({ hasText: eventTypeTitle });
   await expect(page.getByRole("heading", { name: "Встречи" })).toBeVisible();
   await expect(meeting.getByText(slotLabel)).toBeVisible();
+  await expect(meeting.getByText("30 мин")).toBeVisible();
   await expect(meeting.getByText(guestName)).toBeVisible();
   await expect(meeting.getByText(guestEmail)).toBeVisible();
   await expect(meeting.getByText(guestNote)).toBeVisible();
@@ -76,6 +77,7 @@ test("гость записывается без заметки и видит п
   const meeting = page.getByRole("listitem").filter({ hasText: eventTypeTitle });
   await expect(page.getByRole("heading", { name: "Встречи" })).toBeVisible();
   await expect(meeting.getByText(slotLabel)).toBeVisible();
+  await expect(meeting.getByText("30 мин")).toBeVisible();
   await expect(meeting.getByText(guestName)).toBeVisible();
   await expect(meeting.getByText(guestEmail)).toBeVisible();
   await expect(meeting.getByText(guestNote)).toHaveCount(0);
