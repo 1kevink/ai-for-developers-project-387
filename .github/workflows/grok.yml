@@ -37,7 +37,7 @@ jobs:
       pull-requests: read
     outputs:
       exhausted: ${{ steps.limit.outputs.exhausted }}
-      head_sha: ${{ steps.limit.outputs.head_sha }}
+      head_sha: ${{ steps.meta.outputs.head_sha }}
       is_pr: ${{ steps.meta.outputs.is_pr }}
     steps:
       - name: Reject fork pull requests

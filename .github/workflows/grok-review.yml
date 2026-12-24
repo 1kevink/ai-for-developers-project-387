@@ -56,7 +56,8 @@ jobs:
           gh pr diff "$PR" > .review/diff.patch
           gh pr checks "$PR" > .review/checks.txt || true
           git diff "$BASE...$HEAD" > .review/base-head.patch
-          refs() { grep -o '#[0-9]\+' | tr -d '#' | sort -un; }
+          # Скрипт на базовой ветке может ещё не быть: разбор ссылок держим в воркфлоу.
+          refs() { grep -oE '#[0-9]+|issues/[0-9]+|pull/[0-9]+' | grep -oE '[0-9]+' | sort -un; }
           first="$(jq -r .body .review/pr.json | refs || true)"
           for n in $first; do
             gh issue view "$n" --json number,title,body,labels,comments > ".review/issue-$n.json" || true
