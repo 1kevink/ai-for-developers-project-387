@@ -89,6 +89,11 @@ jobs:
             '' \
             '[models]' \
             'default = "grok-4.6"' \
+            '' \
+            '[model.grok-4.6]' \
+            'model = "grok-4.6"' \
+            'base_url = "https://api.x.ai/v1"' \
+            'env_key = "XAI_API_KEY"' \
             > "$HOME/.grok/config.toml"
 
       - name: Configure git author
