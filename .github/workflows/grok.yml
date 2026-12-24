@@ -4,7 +4,7 @@ name: grok
 # Запускает его владелец репозитория. Комментарии ботов и чужие вызовы
 # завершают задание до шага с секретами.
 # События комментариев отделены от авторевью: grok-review.yml слушает pull_request.
-run-name: grok #${{ github.event.issue.number || github.event.pull_request.number }}
+run-name: "grok #${{ github.event.issue.number || github.event.pull_request.number }}"
 
 on:
   # issue_comment нужен для команд в issue и pull request. Автора проверяет
