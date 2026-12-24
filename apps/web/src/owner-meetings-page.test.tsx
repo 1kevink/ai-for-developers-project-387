@@ -91,6 +91,9 @@ test("владелец видит список предстоящих встре
   expect(screen.getByText("Anna@Example.com")).toBeInTheDocument();
   expect(screen.getByText("Нужен созвон по задаче.")).toBeInTheDocument();
   expect(screen.getByText("30 мин")).toBeInTheDocument();
+  const meeting = screen.getByRole("listitem");
+  expect(meeting).toHaveTextContent("2026-12-23 10:30–11:00");
+  expect(meeting).toHaveTextContent("30 мин");
   expect(screen.queryByText("Предстоящих встреч нет.")).not.toBeInTheDocument();
 });
 
