@@ -84,6 +84,23 @@ docker build -t call-calendar .
 docker run --rm -e PORT=10000 -p 10000:10000 call-calendar
 ```
 
+## Агент в GitHub
+
+Воркфлоу `.github/workflows/grok.yml` запускает Grok CLI в GitHub Actions. Отличие от курса: агент — Grok CLI, ключ модели лежит в секрете `XAI_API_KEY`. Сценарии те же: ответ на комментарий, чтение issue, отправка ветки и pull request.
+
+| Поле         | Значение                                                                                                                                                             |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Событие      | `issue_comment` и `pull_request_review_comment` с `types: [created]`                                                                                                 |
+| Команды      | `/grok` и `/oc` в тексте комментария                                                                                                                                 |
+| Кто вызывает | владелец репозитория; комментарии ботов пропускаются                                                                                                                 |
+| Модель       | `grok-4.7`                                                                                                                                                           |
+| Назначение   | выполнить задачу из комментария: ответить по issue или PR, при необходимости открыть ветку и pull request                                                            |
+| Результат    | комментарий агента в issue или pull request; прогон во вкладке [Actions → grok](https://github.com/1kevink/ai-for-developers-project-387/actions/workflows/grok.yml) |
+
+Пример вызова: `/oc explain this issue` или `/grok explain this issue`.
+
+CLI ставится закреплённой версией `2.0.25` и запускается командой `grok --prompt-file … --always-approve --sandbox ci`. На раннере копируются скиллы первого проекта из `.agents/skills/` в `~/.agents/skills/` и `~/.grok/skills/`; настройки трекера лежат в `docs/agents/`. Ключ модели хранится в секрете `XAI_API_KEY`. Комментарии агент публикует через `GITHUB_TOKEN`, ветку и pull request отправляет токеном из секрета `AGENT_GITHUB_TOKEN`. Профиль sandbox `ci` в `.grok/sandbox.toml` ограничивает запись каталогом репозитория, `/tmp` и `~/.grok/`.
+
 ## MCP Render
 
 Конфигурация лежит в `.cursor/mcp.json` и указывает на `https://mcp.render.com/mcp`. Ключи и токены в репозиторий не записываются.

@@ -49,7 +49,7 @@ run = [
   "pnpm typecheck",
   "pnpm test",
   "pnpm test:e2e",
-  "arbitre --shellcheck= .github/workflows/check.yml .github/workflows/release-please.yml",
+  "arbitre --shellcheck= .github/workflows/check.yml .github/workflows/release-please.yml .github/workflows/grok.yml",
 ]
 
 [daemons.api]

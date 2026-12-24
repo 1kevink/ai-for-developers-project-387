@@ -31,6 +31,8 @@
 
 `.github/workflows/hexlet-check.yml` не удалять и не переименовывать.
 
+Агент в GitHub Actions: `.github/workflows/grok.yml`. Команды вызова: `/grok` и `/oc`.
+
 ## Agent skills
 
 Набор инженерных скиллов лежит в `.agents/skills/`. Вызов: имя скилла или файл `@.agents/skills/<name>/SKILL.md`.
