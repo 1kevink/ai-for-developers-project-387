@@ -319,9 +319,6 @@ function ConfirmationPage() {
             {`${formatMoscowDate(state.booking.start)} ${formatMoscowTime(state.booking.start)}–${formatMoscowTime(state.booking.end)}`}
           </p>
           <p>{state.booking.guestName}</p>
-          {state.booking.guestNote.length > 0 ? (
-            <p className="text-muted-foreground">{state.booking.guestNote}</p>
-          ) : null}
         </>
       ) : null}
       <Button asChild variant="outline">
